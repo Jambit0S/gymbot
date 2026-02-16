@@ -18,10 +18,12 @@ namespace tgbot_test
 
         public async Task OnMessage(ITelegramBotClient client, Update update)
         {
-            if (update.Message == null) return;
+            if (update.Message == null) return; // опять форматированиние
             string usermessage = update.Message.Text ?? ""; // String.Empty
             switch (usermessage)
             {
+                /// switch - мощный инструмент но нужно аккуратно
+                /// Что будет если ты переименнешь команду\кнопку? Может быть стоит обращаться к опперации (Например вынести их куда то)
                 case "/start": // вынести в контсатанты 
                     bool added = await _user.AddUserIfNotExist(update.Message.Chat.Id, update.Message.From?.Username ?? ""); // String.Empty
                     if (added)
@@ -33,7 +35,13 @@ namespace tgbot_test
                     await client.SendMessage(update.Message.Chat.Id, $"Твой id: {update.Message.Chat.Id}\nТвой ник: {update.Message.From?.Username ?? "Нет ника"}");
                     break;
                 default:
-                    await client.SendMessage(update.Message?.Chat.Id ?? 445584914, update.Message?.Text ?? "[не текст]"); // 445584914 что за хуйня 
+					/// 445584914 - Мэджик филд 
+                    
+                    /// Проверки на null везде это конечно хорошо но в некоторых местах оно избыточно
+                    /// Обычно смотрим просто на сферу деятельности
+                    /// Тут как понимаю идет проверка что сообщение существует? Но как мы тогда зашли в обработку на получение сообщения
+                    /// Зачем проверять ID чата? его шоль может и не быть?
+					await client.SendMessage(update.Message?.Chat.Id ?? 445584914, update.Message?.Text ?? "[не текст]"); // 445584914 что за хуйня 
                     break;
             }
         }
